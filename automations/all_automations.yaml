@@ -1,6 +1,12 @@
-- id: '1735906130775'
+# ------------------------------------------------------------
+# Waschmaschine / Trockner: Benachrichtigungen
+# ------------------------------------------------------------
+
+- id: 'waschmaschine_fertig'
   alias: Waschmaschine fertig
-  description: ''
+  description: 'Meldet, wenn die Waschmaschine nach dem Lauf steht'
+  # Auslöser: der Lauf-Sensor geht von an auf aus.
+  # Der Sensor hat eine Verzögerung (5 min aus), daher kein Fehlalarm bei Pausen.
   triggers:
     - trigger: state
       entity_id: binary_sensor.waschmaschine_laeuft
@@ -13,9 +19,11 @@
         message: "Waschmaschine fertig"
   mode: single
 
-- id: '1735909372625'
+- id: 'trockner_fertig'
   alias: Trockner fertig
-  description: 'Heizen beendet, Trommel läuft noch nach'
+  description: 'Meldet das Ende des Heizens, die Trommel läuft noch nach'
+  # Auslöser: das Heizen endet (Leistung unter 300 W, 3 min Verzögerung).
+  # Die Trommel läuft danach noch, deshalb eine eigene Meldung für das Ende.
   triggers:
     - trigger: state
       entity_id: binary_sensor.trockner_heizt
@@ -30,7 +38,9 @@
 
 - id: 'trockner_nachlauf_ende'
   alias: Trockner Nachlauf beendet
-  description: 'Optional: Trommel steht, Inhalt ist kalt'
+  description: 'Optional: Trommel steht, die Wäsche ist kalt'
+  # Auslöser: der Trommel-Lauf endet (10 min Verzögerung).
+  # Diese Meldung ist optional, da sie nach der Heiz-Meldung kommt.
   triggers:
     - trigger: state
       entity_id: binary_sensor.trockner_laeuft
@@ -43,10 +53,15 @@
         message: "Trockner Nachlauf beendet: Wäsche ist kalt"
   mode: single
 
+# ------------------------------------------------------------
+# Brunnen: Zeitplan über zwei Schalter
+# ------------------------------------------------------------
+
 - id: 'brunnen_zeitplan'
   alias: Brunnen Zeitplan
-  description: Schaltet die Brunnen-Schalter zur Start- und Endzeit
+  description: 'Schaltet die Brunnen-Schalter zur Start- und Endzeit'
   mode: single
+  # Zwei Auslöser: Start und Ende, aus den Helfern input_datetime.brunnen_start/_ende.
   triggers:
     - trigger: time
       at: input_datetime.brunnen_start
@@ -56,6 +71,7 @@
       id: aus
   actions:
     - choose:
+        # Startzeit: beide Schalter an
         - conditions:
             - condition: trigger
               id: ein
@@ -65,6 +81,7 @@
                 entity_id:
                   - switch.s1_01
                   - switch.s1_02
+        # Endzeit: beide Schalter aus
         - conditions:
             - condition: trigger
               id: aus
@@ -75,10 +92,17 @@
                   - switch.s1_01
                   - switch.s1_02
 
+# ------------------------------------------------------------
+# Kamin: IR-Taster zu Start- und Endzeit
+# ------------------------------------------------------------
+
 - id: 'kamin_zeitplan'
   alias: Kamin Zeitplan
-  description: Drückt den IR-Taster des Kamins zur Start- und Endzeit
+  description: 'Drückt den IR-Taster des Kamins zur Start- und Endzeit'
   mode: single
+  # Achtung: der Taster ist ein Umschalter, kein Ein/Aus.
+  # Start und Ende lösen also jeweils denselben Druck aus.
+  # Funktioniert nur, wenn der Kamin zwischen Start und Ende nicht manuell bedient wurde.
   triggers:
     - trigger: time
       at: input_datetime.kamin_start
@@ -91,9 +115,13 @@
       target:
         entity_id: button.ir_fireplace_ir_ein_aus
 
-- id: 'steckdose_04_zeitplan'
+# ------------------------------------------------------------
+# Steckdose Außen: Zeitfenster mit Neustart-Prüfung
+# ------------------------------------------------------------
+
+- id: 'steckdose_aussen_zeitplan'
   alias: Steckdose Aussen Zeitplan
-  description: Schaltet switch.outside_s_04 zwischen Start- und Endzeit ein und aus
+  description: 'Schaltet switch.outside_s_04 im Zeitfenster ein und aus'
   mode: single
   triggers:
     # Einschalten zur Startzeit
@@ -104,7 +132,7 @@
     - trigger: time
       at: input_datetime.steckdose_04_ende
       id: aus
-    # Nach einem Neustart: einschalten, wenn wir gerade im Zeitfenster sind
+    # Nach einem Neustart: prüfen, ob wir gerade im Zeitfenster sind
     - trigger: homeassistant
       event: start
       id: neustart
@@ -125,6 +153,7 @@
             - action: switch.turn_off
               target:
                 entity_id: switch.outside_s_04
+        # Neustart innerhalb des Fensters: wieder einschalten
         - conditions:
             - condition: trigger
               id: neustart
