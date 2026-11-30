@@ -237,7 +237,7 @@
         {% set override = is_state('input_boolean.override_batterie_laden', 'on') %}
         {% set alt = this.state %}
         {% if override %}override
-        {% elif erlaubt and fenster and soc < ziel and reicht_nicht %}netz_laden
+        {% elif erlaubt and fenster and soc < ziel and reicht_nicht and preis < schwelle %}netz_laden
         {% elif soc > 13 and preis >= schwelle %}entladen
         {% elif alt == 'entladen' and soc > 12 and preis >= schwelle - 1 %}entladen
         {% else %}sparen{% endif %}
