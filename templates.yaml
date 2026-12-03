@@ -257,8 +257,8 @@
         {% set schwelle = states('input_number.batterie_entladeschwelle') | float(40) %}
         {% set tmin = (state_attr('sensor.tibber_strompreis', 'min_price') | float(0)) * 100 %}
         {% set tmax = (state_attr('sensor.tibber_strompreis', 'max_price') | float(0)) * 100 %}
-        {% set guenstig = preis <= tmin + (tmax - tmin) * 0.15 %}
-        {% set halte_guenstig = preis <= tmin + (tmax - tmin) * 0.25 %}
+        {% set guenstig = preis <= tmin + 5 %}
+        {% set halte_guenstig = preis <= tmin + 8 %}
         {% set reicht_nicht = is_state('binary_sensor.batterie_pv_prognose_reicht_nicht', 'on') %}
         {% set erlaubt = is_state('input_boolean.batterie_netzladen_erlaubt', 'on') %}
         {% set override = is_state('input_boolean.override_batterie_laden', 'on') %}
