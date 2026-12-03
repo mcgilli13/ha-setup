@@ -220,6 +220,29 @@
         {% set winter = (now().month in [10, 11, 12, 1, 2, 3]) if s == 'Auto' else s == 'Winter' %}
         {{ 80 if winter else 70 }}
 
+    # - name: "Batterie Entscheidung Grund"
+    #   unique_id: batterie_entscheidung_grund
+    #   icon: mdi:battery-sync
+    #   state: >-
+    #     {% if not has_value('sensor.solax_inverter_battery_capacity')
+    #           or not has_value('sensor.tibber_strompreis') %}unbekannt
+    #     {% else %}
+    #     {% set soc = states('sensor.solax_inverter_battery_capacity') | float(0) %}
+    #     {% set preis = states('sensor.tibber_strompreis') | float(0) * 100 %}
+    #     {% set ziel = states('sensor.batterie_soc_ziel') | float(80) %}
+    #     {% set schwelle = states('input_number.batterie_entladeschwelle') | float(40) %}
+    #     {% set fenster = is_state('binary_sensor.batterie_preisfenster_gut', 'on') %}
+    #     {% set reicht_nicht = is_state('binary_sensor.batterie_pv_prognose_reicht_nicht', 'on') %}
+    #     {% set erlaubt = is_state('input_boolean.batterie_netzladen_erlaubt', 'on') %}
+    #     {% set override = is_state('input_boolean.override_batterie_laden', 'on') %}
+    #     {% set alt = this.state %}
+    #     {% if override %}override
+    #     {% elif erlaubt and fenster and soc < ziel and reicht_nicht and preis < schwelle %}netz_laden
+    #     {% elif soc > 13 and preis >= schwelle %}entladen
+    #     {% elif alt == 'entladen' and soc > 12 and preis >= schwelle - 1 %}entladen
+    #     {% else %}sparen{% endif %}
+    #     {% endif %}
+
     - name: "Batterie Entscheidung Grund"
       unique_id: batterie_entscheidung_grund
       icon: mdi:battery-sync
@@ -230,14 +253,19 @@
         {% set soc = states('sensor.solax_inverter_battery_capacity') | float(0) %}
         {% set preis = states('sensor.tibber_strompreis') | float(0) * 100 %}
         {% set ziel = states('sensor.batterie_soc_ziel') | float(80) %}
+        {% set mind = states('sensor.batterie_soc_mindest') | float(60) %}
         {% set schwelle = states('input_number.batterie_entladeschwelle') | float(40) %}
-        {% set fenster = is_state('binary_sensor.batterie_preisfenster_gut', 'on') %}
+        {% set tmin = (state_attr('sensor.tibber_strompreis', 'min_price') | float(0)) * 100 %}
+        {% set tmax = (state_attr('sensor.tibber_strompreis', 'max_price') | float(0)) * 100 %}
+        {% set guenstig = preis <= tmin + (tmax - tmin) * 0.15 %}
+        {% set halte_guenstig = preis <= tmin + (tmax - tmin) * 0.25 %}
         {% set reicht_nicht = is_state('binary_sensor.batterie_pv_prognose_reicht_nicht', 'on') %}
         {% set erlaubt = is_state('input_boolean.batterie_netzladen_erlaubt', 'on') %}
         {% set override = is_state('input_boolean.override_batterie_laden', 'on') %}
         {% set alt = this.state %}
         {% if override %}override
-        {% elif erlaubt and fenster and soc < ziel and reicht_nicht and preis < schwelle %}netz_laden
+        {% elif erlaubt and soc < mind and reicht_nicht and guenstig %}netz_laden
+        {% elif erlaubt and alt == 'netz_laden' and soc < ziel and halte_guenstig %}netz_laden
         {% elif soc > 13 and preis >= schwelle %}entladen
         {% elif alt == 'entladen' and soc > 12 and preis >= schwelle - 1 %}entladen
         {% else %}sparen{% endif %}
