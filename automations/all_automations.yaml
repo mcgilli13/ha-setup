@@ -119,26 +119,30 @@
 # Steckdose Außen: Zeitfenster mit Neustart-Prüfung
 # ------------------------------------------------------------
 
-- id: 'steckdose_aussen_zeitplan'
-  alias: Steckdose Aussen Zeitplan
-  description: 'Schaltet switch.outside_s_04 im Zeitfenster ein und aus'
+- id: 'steckdose_04_zeitplan'
+  alias: Steckdose außen Zeitplan
+  description: Schaltet switch.outside_s_04 in bis zu zwei Zeitfenstern
   mode: single
   triggers:
-    # Einschalten zur Startzeit
     - trigger: time
       at: input_datetime.steckdose_04_start
       id: ein
-    # Ausschalten zur Endzeit
     - trigger: time
       at: input_datetime.steckdose_04_ende
       id: aus
-    # Nach einem Neustart: prüfen, ob wir gerade im Zeitfenster sind
+    - trigger: time
+      at: input_datetime.steckdose_04_start2
+      id: ein2
+    - trigger: time
+      at: input_datetime.steckdose_04_ende2
+      id: aus2
     - trigger: homeassistant
       event: start
       id: neustart
   conditions: []
   actions:
     - choose:
+        # Start Fenster 1
         - conditions:
             - condition: trigger
               id: ein
@@ -146,21 +150,51 @@
             - action: switch.turn_on
               target:
                 entity_id: switch.outside_s_04
+        # Ende Fenster 1, nur wenn Fenster 2 gerade nicht läuft
         - conditions:
             - condition: trigger
               id: aus
+            - condition: template
+              value_template: >
+                {{ not (is_state('input_boolean.steckdose_04_zeit2_aktiv', 'on')
+                   and states('input_datetime.steckdose_04_start2') <= now().strftime('%H:%M:%S')
+                   < states('input_datetime.steckdose_04_ende2')) }}
           sequence:
             - action: switch.turn_off
               target:
                 entity_id: switch.outside_s_04
-        # Neustart innerhalb des Fensters: wieder einschalten
+        # Start Fenster 2, nur wenn der Schalter an ist
+        - conditions:
+            - condition: trigger
+              id: ein2
+            - condition: state
+              entity_id: input_boolean.steckdose_04_zeit2_aktiv
+              state: "on"
+          sequence:
+            - action: switch.turn_on
+              target:
+                entity_id: switch.outside_s_04
+        # Ende Fenster 2, nur wenn der Schalter an ist
+        - conditions:
+            - condition: trigger
+              id: aus2
+            - condition: state
+              entity_id: input_boolean.steckdose_04_zeit2_aktiv
+              state: "on"
+          sequence:
+            - action: switch.turn_off
+              target:
+                entity_id: switch.outside_s_04
+        # Nach Neustart: einschalten, wenn gerade ein aktives Fenster läuft
         - conditions:
             - condition: trigger
               id: neustart
             - condition: template
               value_template: >
                 {% set jetzt = now().strftime('%H:%M:%S') %}
-                {{ states('input_datetime.steckdose_04_start') <= jetzt < states('input_datetime.steckdose_04_ende') }}
+                {{ (states('input_datetime.steckdose_04_start') <= jetzt < states('input_datetime.steckdose_04_ende'))
+                   or (is_state('input_boolean.steckdose_04_zeit2_aktiv', 'on')
+                       and states('input_datetime.steckdose_04_start2') <= jetzt < states('input_datetime.steckdose_04_ende2')) }}
           sequence:
             - action: switch.turn_on
               target:

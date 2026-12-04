@@ -20,3 +20,7 @@ heizstab_steuerung:
 batterie_override:
   name: "Batterie Override Netz laden"
   icon: mdi:battery-alert-variant-outline
+
+steckdose_04_zeit2_aktiv:
+   name: "Steckdose 04 Zeitfenster 2"
+   icon: mdi:calendar-plus

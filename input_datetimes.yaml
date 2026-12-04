@@ -16,6 +16,18 @@ steckdose_04_ende:
   has_time: true
   icon: mdi:clock-end
 
+steckdose_04_start2:
+  name: "Steckdose 04 Start 2"
+  has_date: false
+  has_time: true
+  icon: mdi:clock-start
+  
+steckdose_04_ende2:
+  name: "Steckdose 04 Ende 2"
+  has_date: false
+  has_time: true
+  icon: mdi:clock-end
+
 kamin_start:
   name: "Kamin Start"
   has_date: false
