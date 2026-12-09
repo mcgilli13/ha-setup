@@ -27,4 +27,3 @@ input_select: !include input_selects.yaml
 input_datetime: !include input_datetimes.yaml
 rest_command: !include rest_commands.yaml
 template: !include templates.yaml
-powercalc:
