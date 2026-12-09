@@ -93,4 +93,36 @@
         - action: switch.turn_off
           target:
             entity_id: switch.keller_shelly_blumen
-  mode: single      
+  mode: single     
+
+- id: 'tv_backlight_lg_wz'
+  alias: TV Backlight mit LG-TV koppeln
+  description: Backlight an, wenn LG_WZ an ist, aus wenn er aus oder nicht erreichbar ist
+  triggers:
+    - trigger: state
+      entity_id: media_player.wohnzimmer_lg_wz
+      to: "on"
+      id: tv_an
+    - trigger: state
+      entity_id: media_player.wohnzimmer_lg_wz
+      to:
+        - "off"
+        - "unavailable"
+      id: tv_aus
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: tv_an
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.tv_backlight_3_lite
+        - conditions:
+            - condition: trigger
+              id: tv_aus
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.tv_backlight_3_lite
+  mode: restart
