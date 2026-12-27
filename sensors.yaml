@@ -7,12 +7,12 @@
   round: 3
 
 # Wallbox Energie integriert
-- platform: integration
-  source: sensor.wb_leistung_w
-  name: WB Energie integriert roh
-  unit_time: s
-  method: left
-  round: 3
+# - platform: integration
+#   source: sensor.wb_leistung_w
+#   name: WB Energie integriert roh
+#   unit_time: s
+#   method: left
+#   round: 3
 
 # AC-THOR Energie integriert
 - platform: integration

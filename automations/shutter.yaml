@@ -2,6 +2,25 @@
 # 🏠 ROLLLÄDEN & MARKISEN
 ############################################################
 
+# - alias: Markisen auf
+#   id: markisen_auf
+#   description: ''
+#   triggers:
+#   - trigger: sun
+#     event: sunset
+#     offset: 0
+#   conditions: []
+#   actions:
+#   - device_id: c4b9c460e409765844ae25259ec00d41
+#     domain: cover
+#     entity_id: 8a480a885b00a1d8f5d61fc9bbf58f28
+#     type: open
+#   - device_id: dddcec644796ce97cb91f77225e1b213
+#     domain: cover
+#     entity_id: aff254e0e7acaf6fd20c6125cd4f1428
+#     type: open
+#   mode: single
+
 - alias: Markisen auf
   id: markisen_auf
   description: ''
@@ -11,14 +30,11 @@
     offset: 0
   conditions: []
   actions:
-  - device_id: c4b9c460e409765844ae25259ec00d41
-    domain: cover
-    entity_id: 8a480a885b00a1d8f5d61fc9bbf58f28
-    type: open
-  - device_id: dddcec644796ce97cb91f77225e1b213
-    domain: cover
-    entity_id: aff254e0e7acaf6fd20c6125cd4f1428
-    type: open
+  - action: cover.open_cover
+    target:
+      entity_id:
+        - cover.markise_wohnzimmer_vorhang
+        - cover.smart_roller_shutter_2211019393553470080148e1e9aea999_shutter
   mode: single
 
 - alias: Rollladen öffnen
