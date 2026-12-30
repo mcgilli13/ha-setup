@@ -31,3 +31,13 @@ pv_verbraucher_modus:
     - "Manuell"
   initial: "Aus"
 
+input_select:
+  batterie_automation:
+    name: "Batterie Automation"
+    options:
+      - Auto
+      - Self Use
+      - Netz laden
+      - Halten
+    initial: Auto
+    icon: mdi:hand-back-right
