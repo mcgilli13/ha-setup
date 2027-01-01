@@ -2,12 +2,67 @@
 # ♨️ Wärmepumpe 
 ############################################################
 
+# - id: "WP-PV-Ueberschuss"
+#   alias: "Warmwasser: PV-Überschuss Boost"
+#   description: >
+#     Erhöht die Warmwasser-Solltemperatur auf 55°C, wenn der PV-Überschuss vor der WP
+#     über 4 kW liegt (5 Min). Senkt sie zurück auf 44°C, wenn der Netzbezug länger als
+#     1 Stunde über 1 kW liegt, sofort bei Netzbezug > 5 kW, oder spätestens ab 17 Uhr.
+#   mode: single
+#   triggers:
+#     - trigger: template
+#       value_template: >
+#         {{ is_state('binary_sensor.wp_boost_ausstehend', 'on')
+#           and states('sensor.pv_ueberschuss_vor_wp') | float(0) > 4000 }}
+#       for:
+#         minutes: 5
+#       id: ueberschuss
+#     - trigger: numeric_state
+#       entity_id: sensor.hausverbrauch_aktuell
+#       above: 1000
+#       for:
+#         hours: 1
+#       id: netzbezug_verzoegert
+#     - trigger: numeric_state
+#       entity_id: sensor.hausverbrauch_aktuell
+#       above: 5000
+#       for: "00:00:10"
+#       id: netzbezug_sofort
+#     - trigger: time
+#       at: "17:00:00"
+#       id: abend
+#   conditions: []
+#   actions:
+#     - choose:
+#         - conditions:
+#             - condition: trigger
+#               id: ueberschuss
+#             - condition: time
+#               after: "06:00:00"
+#               before: "17:00:00"
+#           sequence:
+#             - action: water_heater.set_temperature
+#               target:
+#                 entity_id: water_heater.zuhause_domestic_hot_water_0
+#               data:
+#                 temperature: 55
+#         - conditions:
+#             - condition: trigger
+#               id: [netzbezug_verzoegert, netzbezug_sofort, abend]
+#           sequence:
+#             - action: water_heater.set_temperature
+#               target:
+#                 entity_id: water_heater.zuhause_domestic_hot_water_0
+#               data:
+#                 temperature: 44
+
 - id: "WP-PV-Ueberschuss"
   alias: "Warmwasser: PV-Überschuss Boost"
   description: >
     Erhöht die Warmwasser-Solltemperatur auf 55°C, wenn der PV-Überschuss vor der WP
     über 4 kW liegt (5 Min). Senkt sie zurück auf 44°C, wenn der Netzbezug länger als
-    1 Stunde über 1 kW liegt, sofort bei Netzbezug > 5 kW, oder spätestens ab 17 Uhr.
+    1 Stunde über 1 kW liegt, schon nach 15 Minuten über 4 kW, sofort bei Netzbezug
+    über 5 kW, oder spätestens ab 17 Uhr.
   mode: single
   triggers:
     - trigger: template
@@ -23,6 +78,12 @@
       for:
         hours: 1
       id: netzbezug_verzoegert
+    - trigger: numeric_state
+      entity_id: sensor.hausverbrauch_aktuell
+      above: 4000
+      for:
+        minutes: 15
+      id: netzbezug_viertelstunde
     - trigger: numeric_state
       entity_id: sensor.hausverbrauch_aktuell
       above: 5000
@@ -48,14 +109,18 @@
                 temperature: 55
         - conditions:
             - condition: trigger
-              id: [netzbezug_verzoegert, netzbezug_sofort, abend]
+              id:
+                - netzbezug_verzoegert
+                - netzbezug_viertelstunde
+                - netzbezug_sofort
+                - abend
           sequence:
             - action: water_heater.set_temperature
               target:
                 entity_id: water_heater.zuhause_domestic_hot_water_0
               data:
-                temperature: 44
-                
+                temperature: 44 
+
 - id: low_water_pressure
   alias: Wenig Wasser (Heizung)
   description: sendet eine Nachricht wenn ...
