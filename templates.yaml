@@ -345,6 +345,26 @@
     #     {% else %}Halten{% endif %}
     #     {% endif %}
 
+    # - name: "Batterie Ziel Modus"
+    #   unique_id: batterie_ziel_modus
+    #   icon: mdi:battery-charging-outline
+    #   state: >-
+    #     {% if not has_value('sensor.solax_inverter_battery_capacity') %}Self Use
+    #     {% else %}
+    #     {% set g = states('sensor.batterie_entscheidung_grund') %}
+    #     {% set soc = states('sensor.solax_inverter_battery_capacity') | float(0) %}
+    #     {% set pv = states('sensor.solax_energy_dashboard_solax_solar_power') | float(0) %}
+    #     {% set ziel = states('sensor.batterie_soc_ziel') | float(80) %}
+    #     {% set alt = this.state %}
+    #     {% if g == 'override' %}Netz laden
+    #     {% elif g == 'manuell' %}{{ states('input_select.batterie_manuell') }}
+    #     {% elif g == 'netz_laden' %}Netz laden
+    #     {% elif g == 'entladen' and (soc <= 13 or (alt == 'Halten' and soc < 15)) %}Halten
+    #     {% elif g == 'entladen' %}Self Use
+    #     {% elif pv > 100 %}Self Use
+    #     {% else %}Halten{% endif %}
+    #     {% endif %}
+
     - name: "Batterie Ziel Modus"
       unique_id: batterie_ziel_modus
       icon: mdi:battery-charging-outline
@@ -356,8 +376,7 @@
         {% set pv = states('sensor.solax_energy_dashboard_solax_solar_power') | float(0) %}
         {% set ziel = states('sensor.batterie_soc_ziel') | float(80) %}
         {% set alt = this.state %}
-        {% if g == 'override' %}Netz laden
-        {% elif g == 'manuell' %}{{ states('input_select.batterie_manuell') }}
+        {% if g == 'manuell' %}{{ states('input_select.batterie_automation') }}
         {% elif g == 'netz_laden' %}Netz laden
         {% elif g == 'entladen' and (soc <= 13 or (alt == 'Halten' and soc < 15)) %}Halten
         {% elif g == 'entladen' %}Self Use
