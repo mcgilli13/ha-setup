@@ -6,14 +6,6 @@ default_config:
 frontend:
   themes: !include_dir_merge_named themes
 
-
-homeassistant:
-  customize:
-    sensor.ac_thor_energy_workaround:
-      device_class: energy
-      state_class: total_increasing
-      unit_of_measurement: kWh
-
 # automation: !include automations.yaml
 automation: !include_dir_merge_list automations/
 # modbus: !include modbuses.yaml
