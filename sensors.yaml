@@ -14,11 +14,11 @@
 #   method: left
 #   round: 3
 
-# AC-THOR Energie integriert
-- platform: integration
-  source: number.ac_thor_9s_1_power_ac9
-  name: ac_thor_energy_workaround
-  unit_prefix: k
-  unit_time: h
-  method: left
-  round: 3
+# # AC-THOR Energie integriert
+# - platform: integration
+#   source: number.ac_thor_9s_1_power_ac9
+#   name: ac_thor_energy_workaround
+#   unit_prefix: k
+#   unit_time: h
+#   method: left
+#   round: 3
